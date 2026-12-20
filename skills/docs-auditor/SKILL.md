@@ -9,6 +9,21 @@ Run a structured, evidence-backed audit of `site/src/content/docs/` (and root
 `README.md`) against the real repository code. Report only verified findings
 with exact file paths and line references.
 
+## 0. Script-first & strict context budget (mandatory)
+
+Always run the bundled deterministic scan script **first** before opening files:
+
+```bash
+bash "$(find ~ -path '*/docs-auditor/scripts/docs-scan.sh' -print -quit)" .
+```
+
+- Read ONLY the specific files flagged by `docs-scan.sh` (plus up to 2–3
+  recently changed docs pages for human-tone spot checks).
+- **Never** load every file in `site/`, `api/`, `web/`, or lockfiles into
+  context.
+- If `docs-scan.sh` returns `STATUS: CLEAN` and recent commits didn't change
+  user-facing behavior, stop immediately with a 1-line all-clear.
+
 ## Audit checklist
 
 ### 1. Code ↔ Docs accuracy (drift check)

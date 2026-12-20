@@ -11,6 +11,23 @@ SQLCipher databases, with an optional hosted multi-tenant deployment.
 
 Read `AGENTS.md` in the target repo first to load any repo-specific invariants.
 
+## 0. Script-first & strict context budget (mandatory)
+
+To avoid burning tokens on deterministic checks, **always run the bundled scan
+script first** before opening repository files:
+
+```bash
+bash "$(dirname "$0")/scripts/security-scan.sh" . 2>/dev/null ||   bash "$(find ~ -path '*/security-reviewer/scripts/security-scan.sh' -print -quit)" .
+```
+
+- **For PR reviews:** inspect ONLY `git diff origin/main...HEAD` plus the exact
+  `file:line` hits printed by `security-scan.sh`.
+- **For weekly scheduled audits:** run `security-scan.sh` first, read ONLY the
+  specific flagged lines (max ~10 files), filter false positives, and stop
+  immediately with a 1-line all-clear if `STATUS: CLEAN`.
+- **Never** read entire directories, `node_modules/`, `dist/`, or full
+  `package-lock.json` files into context. Keep final summaries under 30 lines.
+
 ## Non-negotiable security invariants to check on every diff
 
 ### 1. Tenant & visibility isolation (highest severity)
